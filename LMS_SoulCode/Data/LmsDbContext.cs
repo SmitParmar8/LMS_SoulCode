@@ -43,7 +43,7 @@ namespace LMS_SoulCode.Data
 
             modelBuilder.Entity<UserRole>()
                 .HasOne(ur => ur.Role)
-                .WithMany()
+                .WithMany(r => r.UserRoles)
                 .HasForeignKey(ur => ur.RoleId).OnDelete(DeleteBehavior.Cascade);
 
 

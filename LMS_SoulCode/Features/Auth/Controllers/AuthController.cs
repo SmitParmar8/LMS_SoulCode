@@ -2,10 +2,7 @@
 using LMS_SoulCode.Features.Auth.Models;
 using LMS_SoulCode.Features.Auth.Services;
 using LMS_SoulCode.Features.Auth.Validators;
-using AuthModel = LMS_SoulCode.Features.Auth.DTOs.LoginRequest;
-using RegisterModel = LMS_SoulCode.Features.Auth.DTOs.RegisterRequest;
-using ForgotPasswordModel = LMS_SoulCode.Features.Auth.DTOs.ForgotPasswordRequest;
-using ResetPasswordModel = LMS_SoulCode.Features.Auth.DTOs.ResetPasswordRequest;
+using LMS_SoulCode.Features.Auth.DTOs;
 using Microsoft.AspNetCore.Authorization;
 
 namespace LMS_SoulCode.Features.Auth.Controllers
@@ -29,7 +26,7 @@ namespace LMS_SoulCode.Features.Auth.Controllers
         [AllowAnonymous]
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] AuthModel request)
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
             var validation = await _loginValidator.ValidateAsync(request);
             if (!validation.IsValid)
@@ -49,7 +46,7 @@ namespace LMS_SoulCode.Features.Auth.Controllers
         [AllowAnonymous]
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterModel request)
+        public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
             var validation = await _registerValidator.ValidateAsync(request);
             if (!validation.IsValid)
@@ -68,7 +65,7 @@ namespace LMS_SoulCode.Features.Auth.Controllers
         [AllowAnonymous]
 
         [HttpPost("forgot-password")]
-        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordModel request)
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
         {
             var validation = await _forgotPasswordValidator.ValidateAsync(request);
             if (!validation.IsValid)
@@ -87,7 +84,7 @@ namespace LMS_SoulCode.Features.Auth.Controllers
         [AllowAnonymous]
 
         [HttpPost("reset-password")]
-        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordModel request)
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
         {
             var validation = await _resetPasswordValidator.ValidateAsync(request);
             if (!validation.IsValid)

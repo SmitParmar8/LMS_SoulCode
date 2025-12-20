@@ -8,7 +8,7 @@ using StatusCodes = LMS_SoulCode.Features.Common.StatusCodes;
 
 namespace LMS_SoulCode.Features.Course.Controllers
 {
-    [Authorize]
+    //[Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class CourseController : ControllerBase
@@ -23,9 +23,9 @@ namespace LMS_SoulCode.Features.Course.Controllers
         }
 
         [HttpGet("list")]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetCourseAll()
         {
-            var response = await _courseService.GetAllAsync();
+            var response = await _courseService.GetAllCourseAsync();
             return StatusCode(response.Code, response);
         }
 
@@ -56,13 +56,13 @@ namespace LMS_SoulCode.Features.Course.Controllers
             var response = await _courseService.UploadVideoAsync(courseId, file);
             return StatusCode(response.Code, response);
         }
-
-        [HttpGet("{courseId}/videos")]
-        public async Task<IActionResult> GetVideos(int courseId)
-        {
-            var response = await _courseService.GetCourseVideosAsync(courseId);
-            return StatusCode(response.Code, response);
-        }
+        // aready in coursevideo
+        //[HttpGet("{courseId}/videos")]
+        //public async Task<IActionResult> GetVideos(int courseId)
+        //{
+        //    var response = await _courseService.GetCourseVideosAsync(courseId);
+        //    return StatusCode(response.Code, response);
+        //}
 
         [HttpPost("{courseId}/upload-document")]
         public async Task<IActionResult> UploadDocument(int courseId, IFormFile file)

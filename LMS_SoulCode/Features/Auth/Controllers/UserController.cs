@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace LMS_SoulCode.Features.Auth.Controllers
 {
-    [Authorize]
+    //[Authorize]
 
     [ApiController]
     [Route("api/[controller]")]
@@ -28,13 +28,13 @@ namespace LMS_SoulCode.Features.Auth.Controllers
         }
 
 
-        [HttpGet("UserList")]
+        [HttpGet("userlist")]
         //[CheckPermission("CourseList")]
 
         public async Task<IActionResult> GetUserList()
         {
             var courses = await _user.GetAllUserAsync();
-            return Ok(courses);
+            return StatusCode(courses.Code, courses);
         }
     }
 }

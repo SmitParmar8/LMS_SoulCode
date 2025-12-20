@@ -11,14 +11,14 @@ namespace LMS_SoulCode.Features.Course.Services
 {
     public interface ICourseService
     {
-        Task<ApiResponse<IEnumerable<CourseResponse>>> GetAllAsync();
+        Task<ApiResponse<CourseResponse>> GetAllCourseAsync();
         Task<ApiResponse<CourseResponse>> GetByIdAsync(int id);
         Task<ApiResponse<CourseResponse>> AddAsync(CourseRequest request);
-        Task<ApiResponse<IEnumerable<CourseResponse>>> GetCourseByCategoryIdAsync(int categoryId);
+        Task<ApiResponse<CourseResponse>> GetCourseByCategoryIdAsync(int categoryId);
         Task<ApiResponse<string>> UploadVideoAsync(int courseId, IFormFile file);
         Task<ApiResponse<string>> UploadDocumentAsync(int courseId, IFormFile file);
-        Task<ApiResponse<IEnumerable<CourseVideo>>> GetCourseVideosAsync(int courseId);
-        Task<ApiResponse<IEnumerable<CourseDocument>>> GetCourseDocumentsAsync(int courseId);
+        Task<ApiResponse<CourseVideo>> GetCourseVideosAsync(int courseId);
+        Task<ApiResponse<CourseDocument>> GetCourseDocumentsAsync(int courseId);
     }
 
     public class CourseService : ICourseService
@@ -34,13 +34,14 @@ namespace LMS_SoulCode.Features.Course.Services
             _crypto = crypto;
         }
 
-        public async Task<ApiResponse<IEnumerable<CourseResponse>>> GetAllAsync()
+        public async Task<ApiResponse<CourseResponse>> GetAllCourseAsync()
         {
-            var courses = await _repository.GetAllAsync();
+            var courses = await _repository.GetAllCourseAsync();
             var response = courses.Select(c => new CourseResponse
             {
-                Id = c.Id,
+                CourseId = c.Id,
                 Title = c.Title,
+                VideoUrls = c.Videos?.Select(v => v.VideoUrl).ToList() ?? new List<string>(),
                 Description = c.Description,
                 Instructor = c.Instructor,
                 Difficulty = c.Difficulty,
@@ -50,7 +51,7 @@ namespace LMS_SoulCode.Features.Course.Services
                 IsActive = c.IsActive
             });
 
-            return ApiResponse<IEnumerable<CourseResponse>>.Success(response, Messages.Success);
+            return ApiResponse<CourseResponse>.Success(response, Messages.Success);
         }
 
         public async Task<ApiResponse<CourseResponse>> GetByIdAsync(int id)
@@ -62,7 +63,7 @@ namespace LMS_SoulCode.Features.Course.Services
 
             var response = new CourseResponse
             {
-                Id = course.Id,
+                CourseId = course.Id,
                 Title = course.Title,
                 Description = course.Description,
                 Instructor = course.Instructor,
@@ -97,7 +98,7 @@ namespace LMS_SoulCode.Features.Course.Services
 
             var response = new CourseResponse
             {
-                Id = course.Id,
+                CourseId = course.Id,
                 Title = course.Title,
                 Description = course.Description,
                 Instructor = course.Instructor,
@@ -111,16 +112,16 @@ namespace LMS_SoulCode.Features.Course.Services
             return ApiResponse<CourseResponse>.Success(response, Messages.Created);
         }
 
-        public async Task<ApiResponse<IEnumerable<CourseResponse>>> GetCourseByCategoryIdAsync(int categoryId)
+        public async Task<ApiResponse<CourseResponse>> GetCourseByCategoryIdAsync(int categoryId)
         {
             var courses = await _repository.GetCoursesByCateIdAsync(categoryId);
 
             if (courses == null || !courses.Any())
-                return ApiResponse<IEnumerable<CourseResponse>>.Fail("No courses found for this category", StatusCodes.NotFound);
+                return ApiResponse<CourseResponse>.Fail("No courses found for this category", StatusCodes.NotFound);
 
             var response = courses.Select(c => new CourseResponse
             {
-                Id = c.Id,
+                CourseId = c.Id,
                 Title = c.Title,
                 Description = c.Description,
                 Instructor = c.Instructor,
@@ -131,7 +132,7 @@ namespace LMS_SoulCode.Features.Course.Services
                 IsActive = c.IsActive
             });
 
-            return ApiResponse<IEnumerable<CourseResponse>>.Success(response, Messages.Success);
+            return ApiResponse<CourseResponse>.Success(response, Messages.Success);
         }
 
         public async Task<ApiResponse<string>> UploadVideoAsync(int courseId, IFormFile file)
@@ -170,7 +171,7 @@ namespace LMS_SoulCode.Features.Course.Services
 
             await _repository.AddVideoAsync(video);
 
-            return ApiResponse<string>.Success("Video uploaded successfully", Messages.Created);
+            return ApiResponse<string>.Success([], Messages.Uploaded);
         }
 
         public async Task<ApiResponse<string>> UploadDocumentAsync(int courseId, IFormFile file)
@@ -212,16 +213,16 @@ namespace LMS_SoulCode.Features.Course.Services
             return ApiResponse<string>.Success("Document uploaded successfully", Messages.Created);
         }
 
-        public async Task<ApiResponse<IEnumerable<CourseVideo>>> GetCourseVideosAsync(int courseId)
+        public async Task<ApiResponse<CourseVideo>> GetCourseVideosAsync(int courseId)
         {
             var videos = await _repository.GetVideosByCourseIdAsync(courseId);
-            return ApiResponse<IEnumerable<CourseVideo>>.Success(videos, Messages.Success);
+            return ApiResponse<CourseVideo>.Success(videos, Messages.Success);
         }
 
-        public async Task<ApiResponse<IEnumerable<CourseDocument>>> GetCourseDocumentsAsync(int courseId)
+        public async Task<ApiResponse<CourseDocument>> GetCourseDocumentsAsync(int courseId)
         {
             var docs = await _repository.GetDocsByCourseIdAsync(courseId);
-            return ApiResponse<IEnumerable<CourseDocument>>.Success(docs, Messages.Success);
+            return ApiResponse<CourseDocument>.Success(docs, Messages.Success);
         }
     }
 }

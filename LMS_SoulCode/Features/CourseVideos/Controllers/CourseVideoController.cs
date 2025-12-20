@@ -9,7 +9,7 @@ using LMS_SoulCode.Features.CourseVideos.Models;
 
 namespace LMS_SoulCode.Features.CourseVideos.Controllers
 {
-    [Authorize]
+    //[Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class CourseVideoController : ControllerBase
@@ -26,13 +26,17 @@ namespace LMS_SoulCode.Features.CourseVideos.Controllers
         [HttpGet("list/{courseId}")]
         public async Task<IActionResult> GetVideos(int courseId)
         {
-            var videos = await _videoService.GetByCourseAsync(courseId);
-            if (videos == null || !videos.Any())
-                return StatusCode(StatusCodes.NotFound, ApiResponse<IEnumerable<CourseVideo>>.Fail("No videos found for this course", StatusCodes.NotFound));
+            var response = await _videoService.GetByCourseAsync(courseId);
 
-            return Ok(ApiResponse<IEnumerable<CourseVideo>>.Success(videos, "Videos retrieved successfully"));
+            return StatusCode(response.Code, response);
         }
+        [HttpGet("coursevideolist")]
+        public async Task<IActionResult> GetAllCourseVideos()
+        {
+            var response = await _videoService.GetAllCourseVideoAsync();
 
+            return StatusCode(response.Code, response);
+        }
         /*
         [HttpGet("{videoId}/stream")]
         public async Task<IActionResult> Stream(int videoId)

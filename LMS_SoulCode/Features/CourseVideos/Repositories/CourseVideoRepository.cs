@@ -13,13 +13,17 @@ namespace LMS_SoulCode.Features.CourseVideos.Repositories
             =>_context = context;
        
 
-        public async Task<IEnumerable<CourseVideo>> GetByCourseIdAsync(int courseId)
+        public async Task<IEnumerable<CourseVideo?>>GetByCourseIdAsync(int courseId)
         {
-            return await _context.CourseVideos
-                .Where(v => v.CourseId == courseId)
-                .ToListAsync();
+            return await _context.CourseVideos.Where(v => v.CourseId == courseId).ToListAsync();
+                
         }
-               
+
+        public async Task<IEnumerable<CourseVideo>> GetAllCourseVideoAsync()
+        {
+            return await _context.CourseVideos.ToListAsync();
+
+        }
 
     }
 }

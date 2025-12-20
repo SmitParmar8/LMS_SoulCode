@@ -5,7 +5,7 @@ namespace LMS_SoulCode.Features.Course.Repositories
 {
     public interface ICourseRepository
     {
-        Task<IEnumerable<CourseEntity>> GetAllAsync();
+        Task<IEnumerable<CourseEntity>> GetAllCourseAsync();
         Task<CourseEntity?> GetByIdAsync(int id);
         Task<List<CourseEntity>> GetCoursesByCateIdAsync(int categoryId);
         Task AddAsync(CourseEntity course);

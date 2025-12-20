@@ -8,8 +8,8 @@ namespace LMS_SoulCode.Features.Course.Services
 {
     public interface ICategoryService
     {
-        Task<ApiResponse<IEnumerable<CategoryEntity>>> GetAllAsync();
-        Task<ApiResponse<CategoryEntity?>> GetByIdAsync(int id);
+        Task<ApiResponse<CategoryEntity>> GetAllAsync();
+        Task<ApiResponse<CategoryEntity>> GetByIdAsync(int id);
         Task<ApiResponse<CategoryEntity>> CreateAsync(string name);
         Task<ApiResponse<string>> UpdateAsync(int id, string newName);
         Task<ApiResponse<string>> DeleteAsync(int id);
@@ -24,19 +24,19 @@ namespace LMS_SoulCode.Features.Course.Services
             _category = categoryRepo;
         }
 
-        public async Task<ApiResponse<IEnumerable<CategoryEntity>>> GetAllAsync()
+        public async Task<ApiResponse<CategoryEntity>> GetAllAsync()
         {
             var data = await _category.GetAllAsync();
-            return ApiResponse<IEnumerable<CategoryEntity>>.Success(data, Messages.Success);
+            return ApiResponse<CategoryEntity>.Success(data, Messages.Success);
         }
-        public async Task<ApiResponse<CategoryEntity?>> GetByIdAsync(int id)
+        public async Task<ApiResponse<CategoryEntity>> GetByIdAsync(int id)
         {
             var category = await _category.GetByIdAsync(id);
 
             if (category == null)
-                return ApiResponse<CategoryEntity?>.Fail(Messages.NotFound, StatusCodes.NotFound);
+                return ApiResponse<CategoryEntity>.Fail(Messages.NotFound, StatusCodes.NotFound);
 
-            return ApiResponse<CategoryEntity?>.Success(category, Messages.Success);
+            return ApiResponse<CategoryEntity>.Success(category, Messages.Success);
         }
         public async Task<ApiResponse<CategoryEntity>> CreateAsync(string name)
         {
@@ -55,7 +55,7 @@ namespace LMS_SoulCode.Features.Course.Services
             category.CategoryName = newName;
             await _category.UpdateAsync(category);
 
-            return ApiResponse<string>.Success("Category updated", Messages.Updated);
+            return ApiResponse<string>.Success([], Messages.Updated);
         }
         public async Task<ApiResponse<string>> DeleteAsync(int id)
         {
@@ -66,7 +66,7 @@ namespace LMS_SoulCode.Features.Course.Services
 
             await _category.DeleteAsync(category);
 
-            return ApiResponse<string>.Success("Category deleted", Messages.Deleted);
+            return ApiResponse<string>.Success([], Messages.Deleted);
         }
     }
 }

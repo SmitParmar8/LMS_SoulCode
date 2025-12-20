@@ -16,7 +16,7 @@ namespace LMS_SoulCode.Features.Course.Repositories
             _context = context;
         }
 
-        public async Task<IEnumerable<CourseEntity>> GetAllAsync() => await _context.Courses.ToListAsync();
+        public async Task<IEnumerable<CourseEntity>> GetAllCourseAsync() => await _context.Courses.Include(c => c.Videos).ToListAsync();
 
         public async Task<CourseEntity?> GetByIdAsync(int id) => await _context.Courses.FindAsync(id);
         public async Task<List<CourseEntity>> GetCoursesByCateIdAsync(int categoryId)

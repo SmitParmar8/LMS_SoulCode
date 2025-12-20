@@ -4,10 +4,11 @@ using LMS_SoulCode.Features.UserPermissions.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Security;
 using Microsoft.AspNetCore.Authorization;
+using LMS_SoulCode.Features.UserPermissions.Models;
 
 namespace LMS_SoulCode.Features.UserPermissions.Controllers
 {
-    [Authorize]
+    //[Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class PermissionController : ControllerBase
@@ -21,44 +22,43 @@ namespace LMS_SoulCode.Features.UserPermissions.Controllers
         public async Task<IActionResult> GetAll()
         {
             var permissions = await _permissionService.GetAllAsync();
-            return Ok(permissions);
+            return StatusCode(permissions.Code, permissions);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
             var permission = await _permissionService.GetByIdAsync(id);
-            if (permission == null)
-                return NotFound(new { message = "Permission not found" });
 
-            return Ok(permission);
+            return StatusCode(permission.Code, permission);
+
         }
 
         [HttpPost("create")]
         public async Task<IActionResult> Create([FromBody] CreatePermissionRequest request)
         {
-            var permission = await _permissionService.CreateAsync(request.PermissionName);
-            var response = new RoleResponse(permission.Id, "Permission created successfully!");
+            var response = await _permissionService.CreateAsync(request.PermissionName);
 
-            return CreatedAtAction(nameof(GetById), new { id = permission.Id }, response);
+            return StatusCode(response.Code, response);
         }
+
 
         [HttpPut("update/{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] CreatePermissionRequest request)
+        public async Task<IActionResult> Update(int id,[FromBody] CreatePermissionRequest request)
         {
-            await _permissionService.UpdateAsync(id, request.PermissionName);
-            var response = new RoleResponse(id, "Permission updated successfully!");
+            var result = await _permissionService.UpdateAsync(id, request.PermissionName);
 
-            return Ok(response);
+            return StatusCode(result.Code, result);
         }
+
 
         [HttpDelete("delete/{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _permissionService.DeleteAsync(id);
-            var response = new RoleResponse(id, "Permission deleted successfully!");
+            var result = await _permissionService.DeleteAsync(id);
 
-            return Ok(response);
+            return StatusCode(result.Code, result);
         }
-    }    
+
+    }
 }

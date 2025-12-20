@@ -1,15 +1,16 @@
-﻿using LMS_SoulCode.Features.SubscribedCourse.Models;
+﻿using LMS_SoulCode.Features.Common;
+using LMS_SoulCode.Features.SubscribedCourse.Models;
 using LMS_SoulCode.Features.SubscribedCourse.Repositories;
 
 namespace LMS_SoulCode.Features.SubscribedCourse.Services
 {
     public interface IUserCourseService
     {
-        Task SubscribeAsync(int userId, int courseId);
-        Task UnsubscribeAsync(int userId, int courseId);
-        Task<bool> IsSubscribedAsync(int userId, int courseId);
-        Task<IEnumerable<UserCourse>> GetUserCoursesAsync(int userId);
-        Task<IEnumerable<object>> GetAllSubscribedAsync();
+        Task<ApiResponse<object>> SubscribeAsync(int userId, int courseId);
+        Task<ApiResponse<object>> UnsubscribeAsync(int userId, int courseId);
+        Task<ApiResponse<bool>> IsSubscribedAsync(int userId, int courseId);
+        Task<ApiResponse<UserCourse>> GetUserCoursesAsync(int userId);
+        Task<ApiResponse<object>> GetAllSubscribedAsync();
         
     }
 
@@ -18,27 +19,63 @@ namespace LMS_SoulCode.Features.SubscribedCourse.Services
         private readonly IUserCourseRepository _repo;
         public UserCourseService(IUserCourseRepository repo) => _repo = repo;
 
-        public async Task SubscribeAsync(int userId, int courseId)
+        public async Task<ApiResponse<object>> SubscribeAsync(int userId, int courseId)
         {
-            var uc = new UserCourse { UserId = userId, CourseId = courseId, SubscribedAt = DateTime.UtcNow, IsActive = true };
+            var uc = new UserCourse
+            {
+                UserId = userId,
+                CourseId = courseId,
+                SubscribedAt = DateTime.UtcNow,
+                IsActive = true
+            };
+
             await _repo.SubscribeAsync(uc);
             await _repo.SaveChangesAsync();
+
+            return ApiResponse<object>.Success(
+                new { courseId },
+                "Subscribed successfully"
+            );
         }
 
-        public async Task UnsubscribeAsync(int userId, int courseId)
+
+        //public async Task UnsubscribeAsync(int userId, int courseId)
+        //{
+        //    var uc = new UserCourse { UserId = userId, CourseId = courseId };
+        //    await _repo.UnsubscribeAsync(uc);
+        //    await _repo.SaveChangesAsync();
+        //}
+
+        public async Task<ApiResponse<object>> UnsubscribeAsync(int userId, int courseId)
         {
             var uc = new UserCourse { UserId = userId, CourseId = courseId };
+
             await _repo.UnsubscribeAsync(uc);
             await _repo.SaveChangesAsync();
+
+            return ApiResponse<object>.Success(
+                new { courseId },
+                "Unsubscribed successfully"
+            );
         }
 
-        public async Task<bool> IsSubscribedAsync(int userId, int courseId)
-            => await _repo.IsSubscribedAsync(userId, courseId);
+        public async Task<ApiResponse<bool>> IsSubscribedAsync(int userId, int courseId)
+        {
+            var result = await _repo.IsSubscribedAsync(userId, courseId);
+            return ApiResponse<bool>.Success(result);
+        }
 
-        public async Task<IEnumerable<UserCourse>> GetUserCoursesAsync(int userId)
-            => await _repo.GetByUserAsync(userId);
-        public async Task<IEnumerable<object>> GetAllSubscribedAsync()
-           => await _repo.GetAllSubscribedAsync();
-        
+        public async Task<ApiResponse<UserCourse>> GetUserCoursesAsync(int userId)
+        {
+            var courses = await _repo.GetByUserAsync(userId);
+            return ApiResponse<UserCourse>.Success(courses);
+        }
+
+        public async Task<ApiResponse<object>> GetAllSubscribedAsync()
+        {
+            var data = await _repo.GetAllSubscribedAsync();
+            return ApiResponse<object>.Success(data);
+        }
+
     }
 }

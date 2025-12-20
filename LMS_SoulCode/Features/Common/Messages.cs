@@ -6,6 +6,7 @@
         public const string Created = "Created successfully";
         public const string Updated = "Updated successfully";
         public const string Deleted = "Deleted successfully";
+        public const string Uploaded = "File uploaded successfully";
 
         public const string InvalidCredentials = "Invalid username or password";
         public const string AlreadyExists = "User already exists";

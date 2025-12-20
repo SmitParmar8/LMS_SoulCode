@@ -24,64 +24,61 @@ namespace LMS_SoulCode.Features.UserPermissions.Controllers
         public async Task<IActionResult> Create([FromBody] CreateRoleRequest request)
         {
             var validator = new RoleValidators.CreateRoleRequestValidator();
-            ValidationResult result = await validator.ValidateAsync(request);
+            var result = await validator.ValidateAsync(request);
 
             if (!result.IsValid)
                 return BadRequest(result.Errors.Select(e => e.ErrorMessage));
 
-            var role = await _roleService.CreateAsync(request);
-            var response = new RoleResponse(role.Id, "Role created successfully!");
-
-            return CreatedAtAction(nameof(GetById), new { id = role.Id }, response);
-
+            var response = await _roleService.CreateAsync(request);
+            return StatusCode(response.Code, response);
         }
+
 
         [HttpPut("update/{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] CreateRoleRequest request)
         {
             var validator = new RoleValidators.CreateRoleRequestValidator();
-            ValidationResult result = await validator.ValidateAsync(request);
+            var result = await validator.ValidateAsync(request);
 
             if (!result.IsValid)
                 return BadRequest(result.Errors.Select(e => e.ErrorMessage));
 
-            await _roleService.UpdateAsync(id, request);
-            var response = new RoleResponse(id, "Role Updated successfully!");
-
-            return Ok(response);
+            var response = await _roleService.UpdateAsync(id, request);
+            return StatusCode(response.Code, response);
         }
+
 
         [HttpGet("list")]
         public async Task<IActionResult> GetAll()
         {
-            var roles = await _roleService.GetAllAsync();
-            return Ok(roles);
+            var response = await _roleService.GetAllAsync();
+            return StatusCode(response.Code, response);
         }
+
         [HttpGet("RolePermissionlist")]
         public async Task<IActionResult> GetAllRolePermissionAsync()
         {
-            var roles = await _roleService.GetAllRolePermissionAsync();
-            return Ok(roles);
+            var response = await _roleService.GetAllRolePermissionAsync();
+            return StatusCode(response.Code, response);
         }
-        
+
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var role = await _roleService.GetByIdAsync(id);
-            if (role == null)
-                return NotFound(new { message = "Role not found" });
-
-            return Ok(role);
+            var response = await _roleService.GetByIdAsync(id);
+            return StatusCode(response.Code, response);
         }
+
 
         [HttpDelete("delete/{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _roleService.DeleteAsync(id);
-            var response = new RoleResponse(id, "Role Deleted successfully!");
-            return Ok(response);
+            var response = await _roleService.DeleteAsync(id);
+            return StatusCode(response.Code, response);
         }
+
     }
 
-    
+
 }

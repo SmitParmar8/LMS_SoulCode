@@ -2,8 +2,11 @@
 {
     public class CourseResponse
     {
-        public int Id { get; set; }
+        public int CourseId { get; set; }
         public string Title { get; set; } = string.Empty;
+        public int CategoryId { get; set; }
+        public string? ThumbnailUrl { get; set; }
+        public List<string> VideoUrls { get; set; }
         public string? Description { get; set; }
         public string Instructor { get; set; } = string.Empty;
         public string Difficulty { get; set; } = string.Empty;

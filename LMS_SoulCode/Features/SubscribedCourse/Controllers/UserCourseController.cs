@@ -1,4 +1,5 @@
-﻿using LMS_SoulCode.Features.Auth.Models;
+﻿using Azure;
+using LMS_SoulCode.Features.Auth.Models;
 using LMS_SoulCode.Features.SubscribedCourse.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,31 +26,33 @@ namespace LMS_SoulCode.Features.SubscribedCourse.Controllers
         public async Task<IActionResult> Subscribe([FromBody] SubscribeRequest req)
         {
             var userId = GetUserIdFromClaims();
-            await _service.SubscribeAsync(userId, req.CourseId);
-            return Ok(new { message = "Subscribed successfully", courseId = req.CourseId });
+            var response = await _service.SubscribeAsync(userId, req.CourseId);
+            return StatusCode(response.Code, response);
         }
 
         [HttpPost("unsubscribe")]
         public async Task<IActionResult> Unsubscribe([FromBody] SubscribeRequest req)
         {
             var userId = GetUserIdFromClaims();
-            await _service.UnsubscribeAsync(userId, req.CourseId);
-            return Ok(new { message = "Unsubscribed", courseId = req.CourseId });
+            var response = await _service.UnsubscribeAsync(userId, req.CourseId);
+            return StatusCode(response.Code, response);
         }
 
         [HttpGet("my-courses")]
         public async Task<IActionResult> MyCourses()
         {
             var userId = GetUserIdFromClaims();
-            var courses = await _service.GetUserCoursesAsync(userId);
-            var result = courses.Select(c => new
-            {
-                c.CourseId,
-                c.Course.Title,
-                c.SubscribedAt,
-                c.IsActive
-            });
-            return Ok(result);
+            var response = await _service.GetUserCoursesAsync(userId);
+            //var result = courses.Select(c => new
+            //{
+            //    c.CourseId,
+            //    c.Course.Title,
+            //    c.SubscribedAt,
+            //    c.IsActive
+            //});
+            //return Ok(courses);
+            return StatusCode(response.Code, response);
+
         }
 
         [HttpGet("Subscribed-List")]
@@ -64,7 +67,9 @@ namespace LMS_SoulCode.Features.SubscribedCourse.Controllers
         {
             var userId = GetUserIdFromClaims();
             var isSubscribed = await _service.IsSubscribedAsync(userId, courseId);
-            return Ok(new { courseId, isSubscribed });
+            //return Ok(new { courseId, isSubscribed });
+            return StatusCode(isSubscribed.Code, isSubscribed);
+
         }
     }
 

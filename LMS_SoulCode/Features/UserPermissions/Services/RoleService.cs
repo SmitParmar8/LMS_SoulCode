@@ -2,23 +2,25 @@
 using LMS_SoulCode.Features.UserPermissions.Models;
 using LMS_SoulCode.Features.UserPermissions.Repositories;
 using CreateRoleRequest = LMS_SoulCode.Features.UserPermissions.DTOs.CreateRoleRequest;
-using RoleRequest = LMS_SoulCode.Features.UserPermissions.DTOs.RoleRequest;
-using RoleResponse = LMS_SoulCode.Features.UserPermissions.DTOs.RoleResponse;
 using System.Security;
 using Microsoft.AspNetCore.Mvc;
 using LMS_SoulCode.Features.UserPermissions.Models;
 using LMS_SoulCode.Features.Auth.Models;
+using LMS_SoulCode.Features.Common;
+using StatusCodes =LMS_SoulCode.Features.Common.StatusCodes;
+using Microsoft.EntityFrameworkCore;
+using LMS_SoulCode.Features.UserPermissions.DTOs;
 
 namespace LMS_SoulCode.Features.UserPermissions.Services
 {
     public interface IRoleService
     {
-        Task<IEnumerable<object>> GetAllAsync();
-        Task<Role?> GetByIdAsync(int id);
-        Task<Role> CreateAsync(CreateRoleRequest request);
-        Task<Role> UpdateAsync(int id, CreateRoleRequest request);
-        Task<Role>  DeleteAsync(int id);
-        Task<IEnumerable<object>> GetAllRolePermissionAsync();
+        Task<ApiResponse<object>> GetAllAsync();
+        Task<ApiResponse<Role>> GetByIdAsync(int id);
+        Task<ApiResponse<object>> CreateAsync(CreateRoleRequest request);
+        Task<ApiResponse<object>> UpdateAsync(int id, CreateRoleRequest request);
+        Task<ApiResponse<object>> DeleteAsync(int id);
+        Task<ApiResponse<object>> GetAllRolePermissionAsync();
         
     }
     public class RoleService : IRoleService
@@ -32,13 +34,35 @@ namespace LMS_SoulCode.Features.UserPermissions.Services
             _context = context;
         }
 
-        public async Task<IEnumerable<object>> GetAllAsync() => await _role.GetAllAsync();
-        public async Task<IEnumerable<object>> GetAllRolePermissionAsync() => await _role.GetAllRolePermissionAsync();
+        public async Task<ApiResponse<object>> GetAllAsync()
+        {
+            var roles = await _role.GetAllAsync();
 
-        public async Task<Role?> GetByIdAsync(int id) => await _role.GetByIdAsync(id);
+            if (roles == null || !roles.Any())
+                return ApiResponse<object>.Fail(Messages.NotFound, StatusCodes.NotFound);
 
+            return ApiResponse<object>.Success(roles, Messages.Success);
+        }
+        public async Task<ApiResponse<object>> GetAllRolePermissionAsync()
+        {
+            var data = await _role.GetAllRolePermissionAsync();
 
-        public async Task<Role> CreateAsync([FromBody] CreateRoleRequest request)
+            if (data == null || !data.Any())
+                return ApiResponse<object>.Fail(Messages.NotFound, StatusCodes.NotFound);
+
+            return ApiResponse<object>.Success(data, Messages.Success);
+        }
+
+        public async Task<ApiResponse<Role>> GetByIdAsync(int id)
+        {
+            var role = await _role.GetByIdAsync(id);
+
+            if (role == null)
+                return ApiResponse<Role>.Fail(Messages.NotFound, StatusCodes.NotFound);
+
+            return ApiResponse<Role>.Success(role, Messages.Success);
+        }
+        public async Task<ApiResponse<object>> CreateAsync(CreateRoleRequest request)
         {
             var role = new Role
             {
@@ -49,55 +73,81 @@ namespace LMS_SoulCode.Features.UserPermissions.Services
             {
                 foreach (var pid in request.PermissionIds)
                 {
-                    role.RolePermissions.Add(new RolePermission { PermissionId = pid });
+                    role.RolePermissions.Add(
+                        new RolePermission { PermissionId = pid }
+                    );
                 }
             }
 
-             await _role.AddAsync(role);
-            return role;
+            await _role.AddAsync(role);
 
+            return ApiResponse<object>.Success([], Messages.Created);
         }
 
 
-        public async Task<Role> UpdateAsync(int id, [FromBody] CreateRoleRequest request)
+        public async Task<ApiResponse<object>> UpdateAsync(int id, CreateRoleRequest request)
         {
             var role = await _role.GetByIdAsync(id);
+
             if (role == null)
-                throw new Exception("Role not found");
+                return ApiResponse<object>.Fail(Messages.NotFound, StatusCodes.NotFound);
+
+            var permissionIds = request.PermissionIds?
+                .Distinct()
+                .ToList();
+
+            if (permissionIds != null && permissionIds.Any())
+            {
+                var count = await _context.Permissions
+                    .CountAsync(p => permissionIds.Contains(p.Id));
+
+                if (count != permissionIds.Count)
+                {
+                    return ApiResponse<object>.Fail(
+                        "PermissionId is not found",
+                        StatusCodes.BadRequest
+                    );
+                }
+            }
 
             role.Name = request.RoleName;
 
-            // Update permissions
-            var existingPermissions = _context.RolePermissions.Where(rp => rp.RoleId == role.Id);
+            var existingPermissions = _context.RolePermissions
+                .Where(rp => rp.RoleId == role.Id);
+
             _context.RolePermissions.RemoveRange(existingPermissions);
 
-            if (request.PermissionIds != null)
+            if (permissionIds != null)
             {
-                role.RolePermissions.Clear();
-                foreach (var pid in request.PermissionIds)
+                foreach (var pid in permissionIds)
                 {
-                    role.RolePermissions.Add(new RolePermission
-                    {
-                        RoleId = role.Id,
-                        PermissionId = pid });    
+                    role.RolePermissions.Add(
+                        new RolePermission
+                        {
+                            RoleId = role.Id,
+                            PermissionId = pid
+                        }
+                    );
                 }
             }
 
             await _role.UpdateAsync(role);
-            return role;
 
+            return ApiResponse<object>.Success(null, Messages.Updated);
         }
 
-        public async Task<Role> DeleteAsync(int id)
+
+        public async Task<ApiResponse<object>> DeleteAsync(int id)
         {
             var role = await _role.GetByIdAsync(id);
+
             if (role == null)
-                throw new Exception("Role not found");
+                return ApiResponse<object>.Fail(Messages.NotFound, StatusCodes.NotFound);
 
             await _role.DeleteAsync(role);
 
-            return role;
-
+            return ApiResponse<object>.Success(null, Messages.Deleted);
         }
+
     }
 }

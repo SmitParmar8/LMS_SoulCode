@@ -8,13 +8,15 @@ using ForgotPasswordModel = LMS_SoulCode.Features.Auth.DTOs.ForgotPasswordReques
 using ResetPasswordModel = LMS_SoulCode.Features.Auth.DTOs.ResetPasswordRequest;
 using LMS_SoulCode.Features.Course.DTOs;
 using Microsoft.AspNetCore.Http.HttpResults;
+using LMS_SoulCode.Features.Common;
+using StatusCodes =LMS_SoulCode.Features.Common.StatusCodes;
 
 namespace LMS_SoulCode.Features.Auth.Services
 {
     public interface IUserService
     {
        
-         Task<IEnumerable<UserDto>> GetAllUserAsync();
+         Task<ApiResponse<UserDto>> GetAllUserAsync();
     }
 
     public class UserService : IUserService
@@ -26,10 +28,17 @@ namespace LMS_SoulCode.Features.Auth.Services
             _users = users;
         }
 
+        public async Task<ApiResponse<UserDto>> GetAllUserAsync()
+        {
+          var userList=  await _users.GetAllUserAsync();
+            if (userList == null || !userList.Any())
+                return ApiResponse<UserDto>.Fail(Messages.NotFound, StatusCodes.NotFound);
 
-        public async Task<IEnumerable<UserDto>> GetAllUserAsync()
-        =>  await _users.GetAllUserAsync();
-        
+            return ApiResponse<UserDto>.Success(userList, Messages.Success);
+
+
+        }
+
 
     }
 }
